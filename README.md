@@ -29,6 +29,7 @@ If the browser refuses to keep an `.exe` file, take [the same installer in a ZIP
 - **Stays out of the way.** No plate over a full-screen game or a presentation.
 - **Half a megabyte.** Only an icon next to the clock: no browser inside and no window to close.
 - **Which AirPods.** AirPods and AirPods Pro, whose case has a lid. AirPods Max connect with a click.
+- **Open source.** The code is published under the MIT License.
 
 ## What goes online
 
@@ -96,3 +97,7 @@ cargo test
 ### Third-party parts
 
 Their licences are gathered in [`licenses.txt`](licenses.txt): Rust libraries for Windows, the fonts Exo 2 and Rubik.
+
+### Licence
+
+The code of SYNQ is under the [MIT License](LICENSE): you may use it, change it and pass it on, as long as that text stays with it. Third-party parts keep their own licences, listed above.
