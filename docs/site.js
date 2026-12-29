@@ -43,8 +43,8 @@
     if (!by) return
     e.preventDefault()
     const n = (state + by + buttons.length) % buttons.length
-    show(n, true)
     buttons[n].focus({ preventScroll: true })
+    show(n, true)
   })
   if (buttons.length) show(0)
 
@@ -58,22 +58,30 @@
     view.append(frame)
     await new Promise(r => frame.addEventListener('load', r, { once: true }))
     const w = frame.contentWindow
-    // the wheel turns the page unless something under the pointer can be scrolled itself
-    w.addEventListener('wheel', e => {
-      if (e.ctrlKey) return
-      for (let n = e.target; n instanceof w.Element; n = n.parentElement) {
+    // in the program the wheel stops at the edge of a list; here it goes on and turns the page
+    const free = w.document.createElement('style')
+    free.textContent = '*{overscroll-behavior:auto!important}'
+    w.document.head.append(free)
+    // what the program brings into view, it brings inside its own window: the page around stays where it is
+    const inside = el => {
+      for (let n = el.parentElement; n; n = n.parentElement) {
         const y = w.getComputedStyle(n).overflowY
-        if ((y === 'auto' || y === 'scroll') && n.scrollHeight > n.clientHeight + 1 && (e.deltaY > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return
+        if ((y !== 'auto' && y !== 'scroll') || n.scrollHeight <= n.clientHeight + 1) continue
+        const a = el.getBoundingClientRect(), b = n.getBoundingClientRect()
+        n.scrollTop += a.top < b.top ? a.top - b.top : a.bottom > b.bottom ? a.bottom - b.bottom : 0
+        return
       }
-      scrollBy({ top: e.deltaMode ? e.deltaY * 32 : e.deltaY, behavior: 'instant' })
-    }, { passive: true })
-    for (let i = 0; i < 80 && !ready(w); i++) await nap(50)
+    }
+    const html = w.HTMLElement.prototype, focus = html.focus
+    html.focus = function (o) { focus.call(this, { ...o, preventScroll: true }); if (!o?.preventScroll) inside(this) }
+    w.Element.prototype.scrollIntoView = function () { inside(this) }
+    for (let i = 0; i < 200 && !ready(w); i++) await nap(50)
+    if (!ready(w)) return void frame.remove()
     let turn = 0
     act = async n => {
-      const mine = ++turn, y = scrollY, held = document.activeElement
+      const mine = ++turn, held = document.activeElement
       await drive(w, n, () => mine === turn)
-      if (held && held !== document.body) held.focus({ preventScroll: true })
-      scrollTo({ top: y, behavior: 'instant' })
+      if (document.activeElement === frame && held && held !== frame) held.focus({ preventScroll: true })
     }
     if (state) await act(state)
     stage.classList.add('live')
