@@ -1,60 +1,98 @@
-# SYNQ 2.1: вихідний код
+<p><img src="docs/icon.png" width="96" height="96" alt=""></p>
 
-Підключає AirPods до Windows 10 і 11 (64-розрядних), щойно відкрито їхній кейс. У версії 1 програма називалася Khvylia.
+# SYNQ
 
-Уся на Rust, без браузера й без чужих вікон: значок біля годинника, плашка вгорі екрана і вікно «Про програму», яке малює той самий код на C++, що й вікно інсталяторів. Тому `synq.exe` важить близько 0,6 МБ.
+**English** | [Українська](README.uk.md)
 
-## Як зібрати
+AirPods connect to Windows as you open the case. Open the case next to the computer, and the sound is already in your ears. No Bluetooth settings, no wandering through menus.
 
-Збирається на Linux одразу для Windows. Перевірено на Ubuntu 24.04 з Rust 1.100 і NSIS 3.09. Rust ставить [rustup](https://rustup.rs). На комп’ютері з Windows те саме має працювати в Ubuntu 24.04 усередині WSL, але там ще не пробували.
+### [Download SYNQ-Setup.exe](https://logo-ua.github.io/synq/download/SYNQ-Setup.exe)
+
+Version 2.1.1, 0.5 MB. Windows 10 and 11, 64-bit.<br>
+Website: **[logo-ua.github.io/synq](https://logo-ua.github.io/synq/)**
+
+[![SYNQ: AirPods connect to Windows as you open the case](docs/shots/plate-en.webp)](https://logo-ua.github.io/synq/)
+
+## Installing
+
+1. **Open SYNQ-Setup.exe.** Windows may say that it does not know the publisher, because the installer has no paid signature. Press “More info”, then “Run anyway”.
+2. **Press Install.** Choose a language and press the one big button. Administrator rights are not needed.
+3. **Open the case.** If your AirPods are not in Windows yet, add them once in the Bluetooth settings. After that, just open the case.
+
+If the browser refuses to keep an `.exe` file, take [the same installer in a ZIP archive](https://logo-ua.github.io/synq/download/SYNQ-Setup.zip).
+
+## What it can do
+
+- **Hears the case itself.** AirPods tell everything nearby that the lid is open. SYNQ listens for this signal and answers only to a case next to the computer.
+- **Moves the sound.** The sound goes to the AirPods at once, whatever was playing it before.
+- **One click, or Win + Alt + A.** Connects and disconnects by hand, also when the AirPods are already in your ears.
+- **Stays out of the way.** No plate over a full-screen game or a presentation.
+- **Half a megabyte.** Only an icon next to the clock: no browser inside and no window to close.
+- **Which AirPods.** AirPods and AirPods Pro, whose case has a lid. AirPods Max connect with a click.
+
+## What goes online
+
+SYNQ does not go online at all. It only listens to Bluetooth around the computer.
+
+Made by [Gamer Centre](https://logo.ua). News: [t.me/Gamer_Centre](https://t.me/Gamer_Centre).
+
+AirPods is a trademark of Apple Inc. SYNQ is not affiliated with Apple.
+
+## Source code
+
+It is all Rust, without a browser and without anybody else’s windows: an icon next to the clock, a plate at the top of the screen, and an “About” window drawn by the same C++ code as the window of the installers. That is why `synq.exe` is about 0.6 MB. In version 1 the program was called Khvylia.
+
+### Building
+
+It is built on Linux, straight for Windows. Checked on Ubuntu 24.04 with Rust 1.100 and NSIS 3.09. Rust is installed with [rustup](https://rustup.rs). On a Windows computer the same should work in Ubuntu 24.04 inside WSL, but this has not been tried yet.
 
 ```sh
 sudo apt install g++-mingw-w64-x86-64-posix nsis
 rustup target add x86_64-pc-windows-gnu
 
 cargo build --release --target x86_64-pc-windows-gnu
-setup/pack.sh                            # SYNQ-Setup.exe і SYNQ-Setup.zip
+setup/pack.sh                            # SYNQ-Setup.exe and SYNQ-Setup.zip
 ```
 
-Готова програма лежить у `target/x86_64-pc-windows-gnu/release/synq.exe`.
+The finished program is `target/x86_64-pc-windows-gnu/release/synq.exe`.
 
-## Що де лежить
+### What is where
 
-| Файл | Що в ньому |
+| File | What is in it |
 |---|---|
-| `src/brain.rs` | вирішує, що робити. Нічого не знає про Windows, тому кожну ситуацію можна програти в перевірці |
-| `src/signal.rs`, `src/radio.rs` | що AirPods повідомляють довкола і як це почути через Bluetooth |
-| `src/audio.rs`, `src/devices.rs` | підключення звуку і список навушників у Windows |
-| `src/tray.rs`, `src/stage.rs`, `src/paint.rs`, `src/screen.rs` | значок біля годинника, плашка і те, як вони намальовані |
-| `src/app.rs` | зв’язує все разом |
-| `src/about.rs`, `src/dash` | вікно «Про програму» і спільний художник усіх програм Gamer Centre |
-| `res` | іконка, версія, маніфест, шрифт |
-| `examples/look.rs` | малює плашку й значки в картинки, на будь-якій системі: `cargo run --example look -- <папка>` |
-| `pretend` | вигадані звук і Bluetooth, щоб спробувати програму без справжніх AirPods; лише для перевірок |
-| `setup` | інсталятор, спільний для всіх програм: сценарій `setup.nsi`, частина SYNQ у `apps/synq.nsh`, вікно `gc.dll` (код у `gc.cpp`) |
-| `native` | художник вікна інсталятора: кольори, форми, шрифт |
-| `tools/licenses.py` | збирає ліцензії чужих частин у `licenses.txt` |
+| `src/brain.rs` | decides what to do. It knows nothing about Windows, so every situation can be played out in a check |
+| `src/signal.rs`, `src/radio.rs` | what AirPods tell everything around them, and how to hear it over Bluetooth |
+| `src/audio.rs`, `src/devices.rs` | connecting the sound, and the list of headphones in Windows |
+| `src/tray.rs`, `src/stage.rs`, `src/paint.rs`, `src/screen.rs` | the icon next to the clock, the plate, and how they are drawn |
+| `src/app.rs` | ties everything together |
+| `src/about.rs`, `src/dash` | the “About” window and the drawing code shared by all Gamer Centre programs |
+| `res` | icon, version, manifest, font |
+| `examples/look.rs` | draws the plate and the icons into pictures, on any system: `cargo run --example look -- <folder>` |
+| `pretend` | made-up sound and Bluetooth, to try the program without real AirPods; only for checks |
+| `setup` | the installer, shared by all the programs: the script `setup.nsi`, the part of SYNQ in `apps/synq.nsh`, the window `gc.dll` (code in `gc.cpp`) |
+| `native` | what draws the window of the installer: colours, shapes, font |
+| `tools/licenses.py` | gathers the licences of third-party parts into `licenses.txt` |
 
-## Як змінювати
+### Changing things
 
-- Слова п’ятьма мовами: `src/words.rs`.
-- Кольори плашки: на початку `src/paint.rs`. Іконка: `res/icon.ico`.
-- Номер версії: `Cargo.toml`, `res/synq.rc`, `setup/pack.sh`.
-- Слова, кольори, знаки й інсталятор для всіх програм разом робить папка `dash` з окремого архіву `DASH-source.zip`.
+- Words in five languages: `src/words.rs`.
+- Colours of the plate: at the beginning of `src/paint.rs`. Icon: `res/icon.ico`.
+- Version number: `Cargo.toml`, `res/synq.rc`, `setup/pack.sh`.
+- Words, colours, marks and the installer are made for all the programs at once by the `dash` folder of a separate archive, `DASH-source.zip`, which is not part of this repository.
 
-## Перевірки
+### Checks
 
 ```sh
 cargo test
 ```
 
-## Де програма лежить на комп’ютері
+### Where it lives on a computer
 
-- Програма: `%LOCALAPPDATA%\Programs\SYNQ`
-- Журнал: `%LOCALAPPDATA%\SYNQ\log.txt`
-- Налаштування: `HKCU\Software\SYNQ`
-- Мова: `HKCU\Software\Gamer Centre\SYNQ`, значення `Language` (`en`, `uk`, `ru`, `ro`, `he`); без нього програма говорить англійською
+- Program: `%LOCALAPPDATA%\Programs\SYNQ`
+- Log: `%LOCALAPPDATA%\SYNQ\log.txt`
+- Settings: `HKCU\Software\SYNQ`
+- Language: `HKCU\Software\Gamer Centre\SYNQ`, value `Language` (`en`, `uk`, `ru`, `ro`, `he`); without it the program speaks English
 
-## Чужі частини
+### Third-party parts
 
-Їхні ліцензії зібрано в `licenses.txt`: бібліотеки Rust для Windows, шрифти Exo 2 і Rubik.
+Their licences are gathered in [`licenses.txt`](licenses.txt): Rust libraries for Windows, the fonts Exo 2 and Rubik.
